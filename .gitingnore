@@ -1,0 +1,38 @@
+# Environment variables and secrets
+.env
+*.env
+.env.local
+.env.production
+
+# Credentials and API keys
+credentials.json
+secrets.json
+google-credentials.json
+openai-key.json
+*.pem
+*.key
+
+# n8n local files
+.n8n/
+n8n.sqlite
+database.sqlite
+
+# Dependencies
+node_modules/
+
+# System files
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+tmp/
+temp/
+
+# Personal/private exports
+private/
+personal/
+email-exports/

@@ -1,0 +1,283 @@
+{
+  "name": "AI Coach Roadmap Generation",
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "Getting Ready for Interview",
+        "formDescription": "This AI Coach will help you build a personalized roadmap for preparing for your desired role interview.\n\nBased on your current background, timeline, and confidence level, the coach will organize interview preparation topics into Beginner, Intermediate, and Advanced levels. You will receive a practical study roadmap, recommended focus areas, and next steps.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Full Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Target Role",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Current Skill Level",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Begginer"
+                  },
+                  {
+                    "option": "Intermediate"
+                  },
+                  {
+                    "option": "Advanced"
+                  }
+                ]
+              },
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Topics You Want Help With"
+            },
+            {
+              "fieldLabel": "Preferred Roadmap Style",
+              "fieldType": "dropdown",
+              "fieldOptions": {
+                "values": [
+                  {
+                    "option": "Detailed"
+                  },
+                  {
+                    "option": "Concise"
+                  },
+                  {
+                    "option": "Weekly Plan"
+                  },
+                  {
+                    "option": "Interview Checklist"
+                  }
+                ]
+              }
+            },
+            {
+              "fieldLabel": "Expected Preparation Date",
+              "fieldType": "date"
+            },
+            {
+              "fieldLabel": "Weekly Study Time(hours)",
+              "fieldType": "number"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.6,
+      "position": [
+        -672,
+        -160
+      ],
+      "id": "a55399ca-722c-44e0-b563-1f4ae359e19a",
+      "name": "On form submission",
+      "webhookId": "e72e74c4-f489-4b8b-b934-a230dbed83fd"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "235597a2-5216-4740-bde6-935a28530d12",
+              "name": "user_profile",
+              "value": "=Name: {{ $json[\"Full Name\"] }}\nEmail: {{ $json[\"Email\"] }}\nTarget Role: {{ $json[\"Target Role\"] }}\nCurrent Skill Level: {{ $json[\"Current Skill Level\"] }}\nWeekly Study Time:{{ $json['Weekly Study Time(hours)'] }}\n\nTopics User Needs Help With:\n{{ $json[\"Topics You Want Help With\"].split(\",\").map(topic => \"- \" + topic.trim()).join(\"\\n\") }}\nExpected Preparation Date:\n{{ $json['Expected Preparation Date'] }}\n\n",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -528,
+        -160
+      ],
+      "id": "94743752-eb80-4870-9f1d-0ea94060d1e1",
+      "name": "user_profile"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Create a personalized {{ $('On form submission').item.json['Target Role'] }} interview preparation roadmap using this candidate profile:\n\n{{ $json.user_profile }}\n\nThe candidate's selected skill level is:\n{{ $('On form submission').item.json['Current Skill Level'] }}\n\nThe candidate's selected topics are:\n{{ $('On form submission').item.json['Topics You Want Help With'] }}\n\nThe candidate's expected preparation date is:\n{{ $('On form submission').item.json['Expected Preparation Date'] }}\n\nThe candidate's available weekly study time is:\n{{ $('On form submission').item.json['Weekly Study Time(hours)'] }} hours.\n\nImportant instructions:\n- Create the roadmap only for the candidate's selected skill level: {{ $('On form submission').item.json['Current Skill Level'] }}.\n- Do not create Beginner, Intermediate, and Advanced sections unless the user selected all levels.\n- Do not only include the topics selected by the candidate.\n- Include the topics that are commonly expected in {{ $('On form submission').item.json['Target Role'] }} interviews at the {{ $('On form submission').item.json['Current Skill Level'] }} level.\n- Use the selected topics as priority focus areas.\n- Keep the roadmap practical, interview-focused, and personalized.\n\nFormat the response exactly like this:\n\n# {{ $('On form submission').item.json['Target Role'] }} Interview Roadmap\n\n## Quick Assessment\nSummarize the candidate's current preparation level, strengths, gaps, and interview readiness.\n\nMention:\n- Current skill level: {{ $('On form submission').item.json['Current Skill Level'] }}\n- Target role: {{ $('On form submission').item.json['Target Role'] }}\n- Available weekly study time: {{ $('On form submission').item.json['Weekly Study Time(hours)'] }} hours\n- Expected preparation date: {{ $('On form submission').item.json['Expected Preparation Date'] }}\n\n## {{ $('On form submission').item.json['Current Skill Level'] }} Topics\nInclude the most important topics the candidate should study for a {{ $('On form submission').item.json['Target Role'] }} interview at the {{ $('On form submission').item.json['Current Skill Level'] }} level.\n\nFor each topic, include:\n- What to study\n- Why it matters\n- Practice task\n- Common interview question\n- Priority: High, Medium, or Low\n\n## Personalized Study Plan\nCreate a realistic study plan based on:\n- Target role: {{ $('On form submission').item.json['Target Role'] }}\n- Current skill level: {{ $('On form submission').item.json['Current Skill Level'] }}\n- Expected preparation date: {{ $('On form submission').item.json['Expected Preparation Date'] }}\n- Weekly study time: {{ $('On form submission').item.json['Weekly Study Time(hours)'] }} hours\n- Selected focus topics: {{ $('On form submission').item.json['Topics You Want Help With'] }}\n\nThe study plan should be broken into weeks or phases.\n\nFor each week or phase, include:\n- Main focus\n- Topics to study\n- Practice tasks\n- Expected outcome\n\n## Top 3 Priorities\nList the first three areas the candidate should focus on immediately.\n\nFor each priority, explain:\n- Why it matters\n- What action the candidate should take first\n\n## Practice Plan for Selected Topics\nCreate a focused practice plan for these selected topics:\n\n{{ $('On form submission').item.json['Topics You Want Help With'] }}\n\nFor each selected topic, include:\n- What to review\n- One hands-on exercise\n- One interview-style question\n- One way to measure progress\n\n## Practice Projects\nSuggest 2 or 3 practical mini-projects that would help the candidate prepare for a {{ $('On form submission').item.json['Target Role'] }} interview at the {{ $('On form submission').item.json['Current Skill Level'] }} level.\n\nFor each project, include:\n- Project title\n- What to build\n- Skills demonstrated\n- How to explain it in an interview\n\n## Mock Interview Questions\nGive 8 to 10 mock interview questions for the {{ $('On form submission').item.json['Target Role'] }} role at the {{ $('On form submission').item.json['Current Skill Level'] }} level.\n\nInclude questions from:\n- Core role fundamentals\n- The candidate's selected topics\n- Real-world problem solving\n- System design or practical application, if relevant\n\n## Coaching Note\nEnd with a short encouraging coaching note.\n\n## Follow-up Question\nAsk one question that would help improve the roadmap in the next coaching session.",
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.9,
+      "position": [
+        -352,
+        -160
+      ],
+      "id": "a1313583-a8a9-4e40-be1b-f64a4ef5a8df",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -352,
+        16
+      ],
+      "id": "ec5e27be-bb98-49e7-913a-df1c780efeb0",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "WvHj8zn2lJ42jv4w",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Get the roadmap text from the Basic LLM Chain output.\n// Different n8n LLM nodes may return different field names, so this checks common ones.\nconst roadmap =\n  $json.text ||\n  $json.output ||\n  $json.response ||\n  $json.result ||\n  $json.message ||\n  \"\";\n\n// Get candidate info from your user_profile node if available.\nconst profile = $(\"user_profile\").item.json || {};\n\nconst name =\n  profile[\"Full Name\"] ||\n  profile.fullName ||\n  profile.name ||\n  \"there\";\n\nconst email =\n  profile[\"Email\"] ||\n  profile.email ||\n  profile[\"Email Address\"] ||\n  \"\";\n\n// Escape unsafe HTML characters.\nfunction escapeHtml(value) {\n  return String(value)\n    .replaceAll(\"&\", \"&amp;\")\n    .replaceAll(\"<\", \"&lt;\")\n    .replaceAll(\">\", \"&gt;\")\n    .replaceAll('\"', \"&quot;\")\n    .replaceAll(\"'\", \"&#039;\");\n}\n\n// Convert basic Markdown into email-friendly HTML.\nfunction markdownToHtml(markdown) {\n  const lines = String(markdown).split(\"\\n\");\n  let html = \"\";\n  let inList = false;\n\n  for (const rawLine of lines) {\n    const line = rawLine.trim();\n\n    if (!line) {\n      if (inList) {\n        html += \"</ul>\";\n        inList = false;\n      }\n      html += \"<br>\";\n      continue;\n    }\n\n    if (line.startsWith(\"# \")) {\n      if (inList) {\n        html += \"</ul>\";\n        inList = false;\n      }\n      html += `<h1>${escapeHtml(line.replace(\"# \", \"\"))}</h1>`;\n      continue;\n    }\n\n    if (line.startsWith(\"## \")) {\n      if (inList) {\n        html += \"</ul>\";\n        inList = false;\n      }\n      html += `<h2>${escapeHtml(line.replace(\"## \", \"\"))}</h2>`;\n      continue;\n    }\n\n    if (line.startsWith(\"### \")) {\n      if (inList) {\n        html += \"</ul>\";\n        inList = false;\n      }\n      html += `<h3>${escapeHtml(line.replace(\"### \", \"\"))}</h3>`;\n      continue;\n    }\n\n    if (line.startsWith(\"- \")) {\n      if (!inList) {\n        html += \"<ul>\";\n        inList = true;\n      }\n      html += `<li>${escapeHtml(line.replace(\"- \", \"\"))}</li>`;\n      continue;\n    }\n\n    if (inList) {\n      html += \"</ul>\";\n      inList = false;\n    }\n\n    html += `<p>${escapeHtml(line)}</p>`;\n  }\n\n  if (inList) {\n    html += \"</ul>\";\n  }\n\n  return html;\n}\n\nconst roadmapHtml = markdownToHtml(roadmap);\n\nconst emailSubject = \"Your AI Engineering Interview Roadmap\";\n\nconst emailHtml = `\n<!DOCTYPE html>\n<html>\n  <body style=\"font-family: Arial, sans-serif; line-height: 1.6; color: #222; max-width: 760px; margin: 0 auto; padding: 24px;\">\n    \n    <div style=\"background: #f5f7fb; padding: 20px; border-radius: 12px; margin-bottom: 24px;\">\n      <h1 style=\"margin: 0; color: #1f2937;\">AI Engineering Interview Roadmap</h1>\n      <p style=\"margin: 8px 0 0 0;\">Hi ${escapeHtml(name)}, here is your personalized interview preparation roadmap.</p>\n    </div>\n\n    <div style=\"background: #ffffff; padding: 20px; border: 1px solid #e5e7eb; border-radius: 12px;\">\n      ${roadmapHtml}\n    </div>\n\n    <div style=\"margin-top: 24px; padding: 16px; background: #f9fafb; border-radius: 12px;\">\n      <h2 style=\"margin-top: 0;\">What you can ask next</h2>\n      <ul>\n        <li>What should I study first?</li>\n        <li>Create a 7-day study plan for me.</li>\n        <li>Add study time to my calendar.</li>\n        <li>Update my coaching document with today's progress.</li>\n        <li>Give me mock interview questions.</li>\n      </ul>\n    </div>\n\n    <p style=\"margin-top: 24px;\">\n      Keep going — consistency matters more than perfection.\n      <br>\n      <strong>Your AI Coach</strong>\n    </p>\n\n  </body>\n</html>\n`;\n\nreturn {\n  json: {\n    ...$json,\n    name,\n    email,\n    roadmap_text: roadmap,\n    email_subject: emailSubject,\n    email_html: emailHtml,\n  },\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -96,
+        -160
+      ],
+      "id": "cd05e29f-a9e7-44eb-a205-fa784528a1d2",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ $('On form submission').item.json.Email }}",
+        "subject": "={{ $json.email_subject }}",
+        "message": "={{ $json.email_html }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.2,
+      "position": [
+        48,
+        -160
+      ],
+      "id": "103a6565-7b79-41a8-aece-39b9953e9fd7",
+      "name": "Send a message",
+      "webhookId": "ad722956-3406-4e60-8c37-6f11551efab2",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "X74xp2cCQlZQQcHZ",
+          "name": "Gmail account 6"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "On form submission": [
+      {
+        "json": {
+          "Full Name": "Saghar Bahrami",
+          "Email": "bhrmi.saghar@gmail.com",
+          "Target Role": "AI Engineering",
+          "Current Skill Level": "Intermediate",
+          "Topics You Want Help With": "Transformers, RAG, System Design, LLMs, NLP, ML, Deep Learning",
+          "Preferred Roadmap Style": "Detailed",
+          "Expected Preparation Date": "2026-07-21",
+          "Weekly Study Time(hours)": 40,
+          "submittedAt": "2026-07-07T12:29:22.594-07:00",
+          "formMode": "test"
+        },
+        "pairedItem": {
+          "item": 0
+        }
+      }
+    ]
+  },
+  "connections": {
+    "On form submission": {
+      "main": [
+        [
+          {
+            "node": "user_profile",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "user_profile": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Send a message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message": {
+      "main": [
+        []
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "a9cfac3b-4492-4041-b9ad-73b7c4607c53",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1d3c34c4f98c17f5e16e340ba23dc3cbe735fde9ad49705de3fc5fe5493db13b"
+  },
+  "nodeGroups": [],
+  "id": "E0VjvbnLcwBqnlPQ",
+  "tags": []
+}

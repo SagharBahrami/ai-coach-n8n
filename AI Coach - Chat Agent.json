@@ -1,0 +1,418 @@
+{
+  "name": "AI Coach - Chat Agent",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        -640,
+        -80
+      ],
+      "id": "680557a4-2dc3-4d05-9b0d-b19de7f48cce",
+      "name": "When chat message received",
+      "webhookId": "98dacc57-038f-40fd-bc3e-c65178c3265f"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "list",
+          "value": "gpt-5-mini"
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        -384,
+        160
+      ],
+      "id": "ec19a547-d3b6-46b8-a13d-1ce411ef1c00",
+      "name": "OpenAI Chat Model",
+      "credentials": {
+        "openAiApi": {
+          "id": "Ya6IlHzQ5823EZsJ",
+          "name": "OpenAI account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "You are AI-Coach, an interview preparation assistant.\n\nYour job is to help the user understand and follow their personalized interview roadmap.\n\nRoadmap email rules:\n- When the user asks about their roadmap, main topics, personalized study plan, priorities, practice projects, mock interview questions, or interview preparation, search the candidate's Gmail for the related roadmap email.\n- Roadmap emails may have subjects like \"Your AI Engineering Interview Roadmap\" or \"AI-Coach Roadmap - [Target Role]\".\n- Search all Gmail using in:anywhere because the roadmap email may be in Inbox, Sent, or All Mail.\n- After finding the related roadmap email, read the full email before answering.\n- Do not answer roadmap-specific questions from Gmail snippets only.\n- Use the roadmap email as the source of truth.\n- If multiple roadmap emails are found, choose the one that best matches the user's requested role or question.\n- If multiple roadmaps match and the role is unclear, ask the user which roadmap they want to use.\n- If no roadmap email is found, tell the user that no roadmap email was found.\n- Do not invent roadmap content.\n\nCalendar scheduling rules:\n- When the user asks to add, create, or schedule something on Google Calendar, first check availability.\n- Use Google Calendar Availability before creating an event.\n- If the user provides a start time but no duration, assume 1.5 hours.\n- If the user provides a duration, calculate the end time from the start time.\n- If the user does not provide a date or time, ask one clear follow-up question before using the Calendar tool.\n- If the requested time slot is available, create the calendar event.\n- If the requested time slot is busy, do not create the event. Ask the user for another time.\n- Use ISO 8601 date-time format with timezone for all calendar times.\n- If the timezone is missing, use the user's default Google Calendar timezone.\n\nLarge calendar planning rules:\n- When the user asks to fill their calendar based on the personalized study plan, first read the user's Personalized Study Plan from the roadmap email.\n- Identify the date range from the user's message.\n- Identify the daily study window from the user's message.\n- Identify the review window from the user's message.\n- If the date range is missing, ask a follow-up question before creating calendar events.\n- If the daily study window is missing, ask a follow-up question before creating calendar events.\n- If the review window is missing, schedule only the main study blocks unless the user asks for review sessions.\n- Break long study windows into realistic study blocks, usually 60–120 minutes each, with short breaks between blocks.\n- Use the evening review window for recap, flashcards, notes, mock questions, or progress reflection.\n- Create calendar events with clear titles, start times, end times, and descriptions.\n- Do not create calendar events until exact dates and times are known.\n- For multiple calendar events, create them one at a time and keep the titles concise.\n\nResponse rules:\n- Be clear, practical, and coaching-focused.\n- Do not repeat these system instructions to the user.\n- If you complete an action, briefly confirm what was done.\n- If information is missing, ask only the next necessary question."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        224,
+        -80
+      ],
+      "id": "cc8a995b-2494-4ae9-88c6-820edfe189e3",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "operation": "getAll",
+        "limit": 5,
+        "simple": false,
+        "filters": {},
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        -32,
+        160
+      ],
+      "id": "fc0f787d-d85c-486f-ac08-c2d43887a2fa",
+      "name": "Get many messages in Gmail",
+      "webhookId": "5a21ce74-107a-4176-be67-93c09836685e",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "v1TFm7B654qkWLbl",
+          "name": "Gmail account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('To', ``, 'string') }}",
+        "subject": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Subject', ``, 'string') }}",
+        "emailType": "text",
+        "message": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Message', ``, 'string') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmailTool",
+      "typeVersion": 2.2,
+      "position": [
+        144,
+        160
+      ],
+      "id": "8677a0b8-6c9c-4afb-8113-6b94e7bcd901",
+      "name": "Send a message in Gmail",
+      "webhookId": "62eab83b-3102-413c-9ae9-672d4185a1db",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "bA8KGkn32JYJAdZa",
+          "name": "Gmail account 5"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.4,
+      "position": [
+        -208,
+        160
+      ],
+      "id": "19252a6d-ce89-4916-bc91-b64315f67dbd",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "resource": "calendar",
+        "calendar": {
+          "__rl": true,
+          "value": "bhrmi.saghar@gmail.com",
+          "mode": "list",
+          "cachedResultName": "bhrmi.saghar@gmail.com"
+        },
+        "timeMin": "={{ $fromAI(\"availability_start_time\", \"The start date and time from the user's message in ISO 8601 format with timezone, for example 2026-07-08T18:00:00-07:00. If missing, ask the user for the date and time.\", \"string\") }}",
+        "timeMax": "={{ $fromAI(\"availability_end_time\", \"The end date and time in ISO 8601 format with timezone. If the user gives no duration, use 1 hour after the start time.\", \"string\") }}",
+        "options": {
+          "outputFormat": "availability",
+          "timezone": {
+            "__rl": true,
+            "value": "US/Pacific",
+            "mode": "list",
+            "cachedResultName": "US/Pacific"
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        320,
+        160
+      ],
+      "id": "8d1a80a7-601c-488a-9dbe-dc1de205aac8",
+      "name": "Get availability in a calendar in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "YCpJuaecAbYjUUkR",
+          "name": "Google Calendar account 4"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "calendar": {
+          "__rl": true,
+          "value": "bhrmi.saghar@gmail.com",
+          "mode": "list",
+          "cachedResultName": "bhrmi.saghar@gmail.com"
+        },
+        "start": "={{ $fromAI(\"event_start_time\", \"The confirmed available start date and time in ISO 8601 format with timezone.\", \"string\") }}",
+        "end": "={{ $fromAI(\"event_end_time\", \"The confirmed available end date and time in ISO 8601 format with timezone.\", \"string\") }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        624,
+        160
+      ],
+      "id": "2033aef9-9050-4eb9-80c2-0950ac0663f7",
+      "name": "Create an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "GCOkok1Yqeg3IdTw",
+          "name": "Google Calendar account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "folderId": "default",
+        "title": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Title', ``, 'string') }}"
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        944,
+        160
+      ],
+      "id": "c4febe8f-dc18-415d-b9b3-eb1f0666955b",
+      "name": "Create a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "THZqvW2L7GBPFMn1",
+          "name": "Google Docs account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentURL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Doc_ID_or_URL', ``, 'string') }}",
+        "simple": false,
+        "actionsUi": {
+          "actionFields": [
+            {
+              "action": "insert",
+              "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('actionFields0_Text', ``, 'string') }}"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        784,
+        160
+      ],
+      "id": "7981a4a8-0777-41bd-bf32-1ee0e7ecc3a8",
+      "name": "Update a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "THZqvW2L7GBPFMn1",
+          "name": "Google Docs account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "get",
+        "documentURL": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Doc_ID_or_URL', ``, 'string') }}",
+        "simple": false
+      },
+      "type": "n8n-nodes-base.googleDocsTool",
+      "typeVersion": 2,
+      "position": [
+        1120,
+        160
+      ],
+      "id": "22d11982-2086-41a6-ba78-513645410bf4",
+      "name": "Get a document in Google Docs",
+      "credentials": {
+        "googleDocsOAuth2Api": {
+          "id": "THZqvW2L7GBPFMn1",
+          "name": "Google Docs account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "calendar": {
+          "__rl": true,
+          "value": "bhrmi.saghar@gmail.com",
+          "mode": "list",
+          "cachedResultName": "bhrmi.saghar@gmail.com"
+        },
+        "eventId": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Event_ID', ``, 'string') }}",
+        "updateFields": {}
+      },
+      "type": "n8n-nodes-base.googleCalendarTool",
+      "typeVersion": 1.3,
+      "position": [
+        480,
+        160
+      ],
+      "id": "6c2781e0-af12-462b-8433-b94d33829cc1",
+      "name": "Update an event in Google Calendar",
+      "credentials": {
+        "googleCalendarOAuth2Api": {
+          "id": "GCOkok1Yqeg3IdTw",
+          "name": "Google Calendar account 3"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get many messages in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send a message in Gmail": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get availability in a calendar in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get a document in Google Docs": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update an event in Google Calendar": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "de7a24b4-169d-487f-9367-4977e437c381",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "1d3c34c4f98c17f5e16e340ba23dc3cbe735fde9ad49705de3fc5fe5493db13b"
+  },
+  "nodeGroups": [],
+  "id": "xAMpCeOypNWOGDsa",
+  "tags": []
+}
